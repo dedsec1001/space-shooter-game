@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D Space Shooter</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: black;
+        }
+        canvas {
+            display: block;
+        }
+        #scoreboard {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div id="scoreboard">Score: 0 | Lives: 3</div>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let score = 0;
+        let lives = 3;
+        const scoreboard = document.getElementById('scoreboard');
+
+        const spaceship = {
+            x: canvas.width / 2,
+            y: canvas.height - 50,
+            width: 50,
+            height: 50,
+            speed: 10, // Increased speed
+            bullets: []
+        };
+
+        const enemies = [];
+        const numEnemies = 10;
+
+        function drawSpaceship() {
+            ctx.fillStyle = 'green';
+            ctx.fillRect(spaceship.x, spaceship.y, spaceship.width, spaceship.height);
+            spaceship.bullets.forEach(bullet => {
+                ctx.fillStyle = 'white';
+                ctx.fillRect(bullet.x, bullet.y, 5, 10);
+            });
+        }
+
+        function drawEnemies() {
+            enemies.forEach(enemy => {
+                ctx.fillStyle = 'red';
+                ctx.fillRect(enemy.x, enemy.y, enemy.width, enemy.height);
+            });
+        }
+
+        function updateSpaceship() {
+            spaceship.bullets.forEach(bullet => {
+                bullet.y -= 10; // Increased bullet speed
+            });
+            spaceship.bullets = spaceship.bullets.filter(bullet => bullet.y > 0);
+        }
+
+        function updateEnemies() {
+            enemies.forEach(enemy => {
+                enemy.y += 2;
+                if (enemy.y > canvas.height) {
+                    lives--;
+                    enemies.splice(enemies.indexOf(enemy), 1);
+                }
+            });
+        }
+
+        function checkCollisions() {
+            spaceship.bullets.forEach(bullet => {
+                enemies.forEach(enemy => {
+                    if (bullet.x < enemy.x + enemy.width && 
+                        bullet.x + 5 > enemy.x && 
+                        bullet.y < enemy.y + enemy.height && 
+                        bullet.y + 10 > enemy.y) {
+                        score++;
+                        enemies.splice(enemies.indexOf(enemy), 1);
+                        spaceship.bullets.splice(spaceship.bullets.indexOf(bullet), 1);
+                    }
+                });
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawSpaceship();
+            drawEnemies();
+            updateSpaceship();
+            updateEnemies();
+            checkCollisions();
+            scoreboard.textContent = `Score: ${score} | Lives: ${lives}`;
+            requestAnimationFrame(draw);
+        }
+
+        function spawnEnemies() {
+            for (let i = 0; i < numEnemies; i++) {
+                enemies.push({
+                    x: Math.random() * (canvas.width - 50),
+                    y: Math.random() * 50,
+                    width: 50,
+                    height: 50
+                });
+            }
+        }
+
+        function shoot() {
+            spaceship.bullets.push({
+                x: spaceship.x + spaceship.width / 2 - 2.5,
+                y: spaceship.y
+            });
+        }
+
+        function moveSpaceship(event) {
+            if (event.key === 'ArrowLeft' && spaceship.x > 0) {
+                spaceship.x -= spaceship.speed;
+            } else if (event.key === 'ArrowRight' && spaceship.x < canvas.width - spaceship.width) {
+                spaceship.x += spaceship.speed;
+            } else if (event.key === ' ') {
+                shoot();
+            }
+        }
+
+        document.addEventListener('keydown', moveSpaceship);
+
+        spawnEnemies();
+        draw();
+    </script>
+</body>
+</html>
