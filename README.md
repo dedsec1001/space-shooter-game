@@ -1,3 +1,6 @@
+### 🎮 [👉 CLICK HERE TO PLAY THE GAME LIVE IN BROWSER 👈](https://dedsec1001.github.io/space-shooter-game/)
+
+
 # 🚀 Cosmic Defender - 2D Space Arcade Game
 
 A high-performance 2D arcade shooter built from scratch with Vanilla JavaScript, HTML5 Canvas, and modern Web APIs. Zero external frameworks or heavy assets used.
